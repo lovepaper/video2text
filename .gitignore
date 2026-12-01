@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# 打包产物
+build/
+dist/
+*.app/
+*.spec.bak
+
+# 测试生成的大文件与转写结果
+tests/*.mp4
+tests/*.mp3
+tests/*.flac
+tests/*_文案.txt
+tests/*_文案.json
+tests/*_文案.srt
+tests/*_文案_带时间戳.txt
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
