@@ -1,0 +1,68 @@
+name: Build macOS App
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "*.py"
+      - "requirements.txt"
+      - "video2text.spec"
+      - ".github/workflows/build-macos.yml"
+
+jobs:
+  build:
+    name: Build macOS (${{ matrix.arch }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            os: macos-latest
+          - arch: x86_64
+            os: macos-13
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+
+      - name: Pre-download Whisper small model
+        run: |
+          mkdir -p models_cache
+          python -c "
+          from huggingface_hub import snapshot_download
+          snapshot_download('Systran/faster-whisper-small', local_dir='models_cache/faster-whisper-small')
+          "
+
+      - name: Build .app with PyInstaller
+        run: |
+          pyinstaller --noconfirm video2text.spec
+
+      - name: Bundle models & ad-hoc sign
+        run: |
+          mkdir -p dist/Video2Text.app/Contents/Resources/models
+          cp -R models_cache/faster-whisper-small dist/Video2Text.app/Contents/Resources/models/
+          xattr -cr dist/Video2Text.app
+          codesign --force --deep --sign - dist/Video2Text.app
+
+      - name: Create DMG
+        run: |
+          hdiutil create -volname "Video2Text" -srcfolder dist/Video2Text.app -ov -format UDZO "Video2Text-macOS-${{ matrix.arch }}.dmg"
+
+      - name: Upload DMG Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Video2Text-macOS-${{ matrix.arch }}
+          path: Video2Text-macOS-${{ matrix.arch }}.dmg
+          retention-days: 30
