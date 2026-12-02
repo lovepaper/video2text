@@ -3,6 +3,7 @@
 把视频/音频里的口播文字提取出来，全程本地运行，不上传、不收费。
 
 - 产品需求文档：[PRD.md](PRD.md)
+- 交接文档：[docs/HANDOFF.md](docs/HANDOFF.md)
 - 许可证：[MIT](LICENSE)
 - 平台：源码跨平台（Python 3.9+），成品 `.app` 面向 macOS
 
